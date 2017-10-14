@@ -10,7 +10,6 @@
 
 Iniciar un proyecto en Node JS
 
-
 ```
 npm init
 ```
@@ -24,31 +23,40 @@ Library
 ```
 
 [Documentacion de http](https://nodejs.org/api/http.html#http_class_http_server)
+
 ```javascript			
 'use strict';
 var http = require('http');
 var server = http.createServer();
 server.listen(8000);
 ```
+
 Callback para peteciciones del navegador
+
 ```javascript	
 server.on('request', function (req,res)  {
 	console.log('Estoy haciendo una peticion');
 });
 ```	
+
  Callback para el evento del servidor
+
 ```javascript
 server.listen(8000, function(req,res) {
 	console.log('El servidor esta corriendo en el puerto '+ 8000);
 });
 ```	
+
 Callback en la creacion de un servidor
+
 ```javascript
 var server = http.createServer(function(req,res){
 	console.log("Se esta haciendo una peticion");
 });
 ```	
+
 Correr el servidor en consola
+
 ```javascript
 node server 
 ```	
@@ -56,12 +64,14 @@ node server
 ### Variables de Entorno 
 
 Variable de entorno de la consola al servidor
+
 ```javascript
 var port = process.env.PORT || 8000; 
 server.listen(port, function(req,res) {
 	console.log('El servidor esta escuchando en el puerto '+ port);
 }); 
 ```
+
 consola
 ```		
 PORT=3000 node server
@@ -79,17 +89,21 @@ var server = http.createServer(function(req,res){
 ### Rutas en ExpressJS
 
 Instalar express en el proyecto y registro en package.json
+
 ```
 npm install express --save
 ```
 
 Creacion de un servidor
+
 ```javascript
 var express =  require('express'); 
 var server = express();
 
 ```
+
 Enviar informacion del servidor al cliente
+
 ```javascript
 server.get('/',function(req,res){
 	res.send('Hello World');
@@ -111,13 +125,17 @@ Npm es un gestor de paquetes
 ###	Supervisor
 
 Instalar la dependencia supervisor
+
 ```
 npm install supervisor -g
 ```
+
 Utizandolo en consola
+
 ```
 supervisor server.js
 ```
+
 Reinicia automaticamente el servidor cuando detecta cambios.
 
 ###	Estructurando el proyecto
@@ -159,12 +177,14 @@ var routers = function(server) {
 };
 module.exports = routers;
 ```
+
 `server.js`
 ```javascript
 require('./routers')(server);
 ```
 
 ###	Motor de Templates : Swig
+
 ```
 Library
 ├─views
@@ -173,18 +193,24 @@ Library
 ```
 
 Instalacíon
+
 ```
 npm install swig --save
 ```
+
 Integracion con express
+
 ```javascript
 var swig = require('swig');
+
 server.engine('html',swig.renderFile);
 server.set('view engine', 'html');
 server.set('views', __dirname + '/views');
 swig.setDefaults({cache: false});
 ```
+
 Cambiar send por render para un template
+
 ```javascript
 router.route('/')
 	.get(function(req,res){
@@ -193,7 +219,20 @@ router.route('/')
 module.exports = router;
 ```
 
+`home.html`
+```html
+<html>
+<head>
+	<title>Docuemnt</title>
+</head>
+<body>
+	<h1>Hola mundo desde Swig</h1>
+</body>
+</html>
+```
+
 ###	Archivos Estáticos
+
 ```
 Library 
 ├─public
@@ -203,13 +242,42 @@ Library
 ```
 
 Direccionar la ruta de los archivos estaticos
+
 ```javascript
-server.use(express.static(__dirname + './public'));
+server.use(express.static(__dirname + '/public'));
 ```
+
+Agregarmos un archivo css y lo unimos a home.html
+
+```
+Library 
+├─public
+│ └─css
+│    main.css 
+```
+
+`main.css`
+```css
+body {
+	background-color: #3c3c3c;
+}
+```
+
+`home.html`
+```html
+<head>
+  ...
+  <link rel="stylesheet" type="text/css" href="/css/main.css">
+</head>
+```
+
 
 ### Más aplicaciones y rutas
 
+[Ubicacion de archivos](https://github.com/JulioGrados/proyecto-libreria)
+
 Agregar archivos del template
+
 ```
 ├─views
 │ ├─main
@@ -238,8 +306,10 @@ Agregar archivos del template
 │	 fonts.css
 │    main.css
 ```
+
 Cambiamos la pagina de inicio por index.html
-`apps/main/controller.js`
+
+`apps/main/controllers.js`
 ```javascript
 router.route('/')
 	.get(function(req,res){
@@ -247,7 +317,9 @@ router.route('/')
 	});
 module.exports = router;
 ```
+
 Agregar modulo de usuarios en apps y añadir
+
 ```
 ├─apps
 │ ├─main
@@ -258,15 +330,17 @@ Agregar modulo de usuarios en apps y añadir
 
 `routers/index.js`
 ```javascript			 	
-var router_main = require('../apps/main/controllers.js')
-var router_user = require('../apps/user/controllers.js')
+var router_main = require('../apps/main/controllers.js');
+var router_user = require('../apps/user/controllers.js');
 var routers = function(server) {
 	server.use('/', router_main);
 	server.use('/', router_user);
 };
 module.exports = routers;
 ```
+
 Controladores del modulo user
+
 ```
 ├─views
 │ └─user	
@@ -274,7 +348,7 @@ Controladores del modulo user
 │    register.html
 ```
 
-`apps/user/controller.js`
+`apps/user/controllers.js`
 ```javascript
 'use strict';
 var express = require('express');
@@ -289,7 +363,9 @@ router.route('/registrar/')
 	});
 module.exports = router;
 ```
+
 Agregamos apliacion book
+
 ```
 ├─apps
 │ ├─main
@@ -319,12 +395,13 @@ var routers = function(server) {
 ```
 
 Parametro en la url
-`apps/book/controller.js`
+
+`apps/book/controllers.js`
 ```javascript
 'use strict';
 var express = require('express');
 var router = express.Router();
-router.route('/libro/:book_slug')
+router.route('/libro/:book_slug/')
 	.get(function(req,res){
 		res.render('book/book_detail.html');
 	});
@@ -334,10 +411,243 @@ module.exports = router;
 ## MongoDB
 
 ###	Body Parser
+
+Cambiar contraseña a tipo password, method=POST y boton de tipo submit
+
+
+`views/user/register.html`
+```html
+<form method="POST">
+	...
+  	<input type="password" placeholder="Ingresa una contraseña" name="password">
+	<button type="submit" class="login__registro__datos__boton">Registrar</button>
+</form>	
+```
+
+Agregamos el metodo post al controlador del registro
+
+`apps/user/controllers.js`
+```javascript
+router.route('/registrar/')
+	.get(function(req,res){
+		res.render('user/register.html');
+	})
+	.post(function(req,res){
+		console.log(req.body);
+	});
+```
+
+La informacion no puede ser interpretada por eso instalamos body parser
+
+```
+npm install body-parser --save
+```
+
+Integramos body-parser en server.js
+
+`server.js`
+```javascript
+var bodyParser = require('body-parser');
+
+server.use(bodyParser.urlencoded({ extended: false}));
+```
+
 ###	MongoDB
+
+[Documentacion e instalacion](https://docs.mongodb.com/manual/administration/install-community/)
+
+Comandos basicos en la consola de mongo
+
+Ver las bases de datos
+
+```
+show dbs
+```
+
+Usar una base de datos
+
+```
+use Libreria
+```
+
+Eliminar base de datos
+
+```
+db.dropDatabase()
+```
+
 ###	Mongoose
+
+Instalar mongoose
+
+```
+npm install mongoose --save
+```
+
+Para ordenar crearmos la carpeta config
+
+```
+Library
+├─config
+│  └─mongoose
+│      index.js
+```
+
+Integrar mongoose al proyecto
+
+`config/mongoose/index.js`
+```javascript
+'user strict';
+var mongoose = require('mongoose');
+mongoose.connect('mongodb://localhost/library')
+module.exports = mongoose;
+```
+
 ###	Esquemas y Modelos
+
+Esquema -> Estructura
+Modelo -> Intermediario
+
+Creamos un archivo schemas.js en la aplicacion user
+
+```
+├─apps
+│ ├─user
+│ │  controllers.js
+│ │  schemas.js
+```
+
+Aqui importamos mongoose para crear un esquema de usuario
+
+`apps/user/schemas.js`
+```javascript
+'use strict'
+var mongoose = require('../../config/mongoose');
+var Schema = mongoose.Schema;
+var schemas = {
+	userSchema : new Schema({
+		username : { type: String, require : true},
+		password : { type: String }
+	})
+}
+```
+
+Creamos un archivo models.js en la aplicacion user
+
+```
+├─apps
+│ ├─user
+│ │  controllers.js
+│ │  schemas.js
+│ │  models.js
+```
+
+Aqui importamos mongoose y el esquema creado para crear un modelo del usuario
+
+`apps/user/models.js`
+```javascript
+'use strict'
+var mongoose = require('../../config/mongoose');
+var userSchema = require('./schemas').userSchema;
+var models = {
+	User : mongoose.model('user',userSchema)
+};
+module.exports = models;
+```
+
+En el controlador importamos el modelo creado
+
+```javascript
+var User = require('./models').User;
+```
+
+Llenamos el modelo con la informacion obtenida del navegador
+
+```javascript
+.post(function(req,res){
+		var user = new User({
+			username : req.body.username,
+			password : req.body.password
+		})
+		...
+	});
+```
+
+Y lo guardamos en la base de datos
+
+```javascript
+.post(function(req,res){
+		...
+		user.save(function(err){
+			if (err) {
+				console.log(err);	
+			}else{
+				res.redirect('/ingresar/');
+			}			
+		})
+		...
+	});
+```
+
+Comprobar que la collecion ha sido creada en mongo
+
+```
+show dbs
+```
+
+```
+use library
+```
+
+```
+show collections
+```
+
+```
+db.users.findOne()
+```
+
 ###	Passport, Session y Cookies
+
+npm install passport --save
+
+├─config
+│  └─passport
+│      index.js
+
+'use strict'
+var passport = require('passport');
+var passportConfig = function (server) {
+	server.use(passport.initilize());
+	server.use(passport.session());
+	passport.serializeUser(function(user,done){
+		done(null,user);
+	});
+	passport.deserializeUser(function(user,done){
+		done(null,user);
+	});	
+};
+module.exports = passportConfig;
+
+require('./config/passport')(server);
+
+npm install cookie-parse --save
+
+var cookieParser = require('cookie-parser');
+
+server.use(cookieParser());
+
+npm install express-sesion --save
+
+var session  = require('express-session');
+
+server.use(session({
+	secret: 'keyborad cat',
+	resave: false,
+	saveUninitialized: true	
+}));
+
+
 ###	Sesiones en Redis
 ###	Locals y Middlewares
 ###	Entornos de Desarrollo
@@ -353,8 +663,13 @@ Library
 │ │  controllers.js
 │ ├─user
 │ │  controllers.js
+│ │  schemas.js
+│ │  models.js
 │ └─book
-│    controllers.js		
+│    controllers.js
+├─config
+│  └─mongoose
+│      index.js		
 ├─routers
 │   index.js 
 ├─views
