@@ -609,16 +609,28 @@ db.users.findOne()
 
 ###	Passport, Session y Cookies
 
-npm install passport --save
+Instalar passport
 
+```
+npm install passport --save
+```
+
+Crear archivo de configuracion
+
+```
 ├─config
 │  └─passport
 │      index.js
+```
 
+Codigo de configuracion de passport
+
+`config/passport/index.js`
+```javascript
 'use strict'
 var passport = require('passport');
 var passportConfig = function (server) {
-	server.use(passport.initilize());
+	server.use(passport.initialize());
 	server.use(passport.session());
 	passport.serializeUser(function(user,done){
 		done(null,user);
@@ -628,25 +640,167 @@ var passportConfig = function (server) {
 	});	
 };
 module.exports = passportConfig;
+```
 
+Integracion en server.js
+
+`server.js`
+```javascript
 require('./config/passport')(server);
+```
 
-npm install cookie-parse --save
+Instalar cookie-parse
 
+```
+npm install cookie-parser --save
+```
+
+Integracion de cookie-parse
+
+`server.js`
+```javascript
 var cookieParser = require('cookie-parser');
-
+...
 server.use(cookieParser());
+```
 
-npm install express-sesion --save
+Instalar express-sesion
 
+```
+npm install express-session --save
+```
+
+Integracion de express-session
+
+`server.js`
+```javascript
 var session  = require('express-session');
-
+...
 server.use(session({
 	secret: 'keyborad cat',
 	resave: false,
 	saveUninitialized: true	
 }));
+```
 
+Instalar estrategia para logueo local
+
+```
+npm install passport-local --save
+```
+
+Archivo para configuracion de loguin local 
+
+```
+├─config
+│  └─passport
+│      index.js
+│	   local.js	
+```
+
+Creamos las configuraciones de la autentificacion local
+
+`config/passport/local.js`
+```javascript
+'use strict'
+var passport = require('passport');
+var LocalStrategy = require('passport-local').Strategy;
+
+var local = function (server) {
+	passport.use(new LocalStrategy({
+			usernameField : 'username',
+			passwordField : 'password',	
+		},
+		function (username,password,done) {
+			console.log(username);
+			console.log(password);
+		}
+	));
+
+	server.post('/login',passport.authenticate('local', {
+		successRedirect : '/',
+		failureRedirect : '/ingresar/',
+		failureFlash : true,
+	}))
+};
+
+module.exports = local;
+```
+
+Agregar configuracion local en la general de passport
+
+`config/passport/index.js`
+```javascript
+...
+require('./local')(server);
+```
+
+Autentificacion de usuario y contraseña
+
+Si la autenticacion es correcta dirige a home,
+si no es correcta redirige a ingresar.
+
+`config/passport/local.js`
+```javascript
+var User = require('../../apps/user/models').User;
+...
+function (username,password,done) {
+	User.findOne({ username : username}).exec()
+	.then(function (user){
+		if (!user) {
+			return done(null, false);
+		}else {
+			if(user.password == password) {
+				return done(null, user);
+			};
+		}
+	})
+}
+```
+
+Para confirmar autentificacion del usuario en el main
+
+`apps/main/controllers.js`
+```javascript
+console.log(req.user);
+```
+
+Instalar connec-flash para mensajes de errores
+
+```
+npm install connect-flash --save
+```
+
+Integremos connect-flash en el servidor
+
+`server.js`
+```javascript
+var flash = require('connect-flash');
+...
+server.use(flash());
+```
+
+Enviamos mensaje de error si el usuario no esta registrado
+
+`config/passport/local.js`
+```javascript
+if (!user) {
+	return done(null, false, {'message' : 'El usuario '+ username + ' no esta registrado!'});
+}
+```
+
+Servimos el mesaje de error al template de la vista mediante un contexto.
+
+`apps/user/controllers.js`
+```javascript
+router.route('/ingresar/')
+	.get(function(req,res){
+		var context = {
+			error_message: req.flash('error')[0]
+		}
+		res.render('user/login.html', context);
+	});
+```
 
 ###	Sesiones en Redis
 ###	Locals y Middlewares
